@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Patient Report - Cardiology Clinic HIS">
+    <title>Medical Report - {{ patient.name if patient else 'Patient' }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f5f7fa; 
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .report-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 40px;
+            margin: 20px auto;
+            max-width: 800px;
+        }
+        .report-header {
+            text-align: center;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .report-logo {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .report-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .report-subtitle {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+        .report-content {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+        .report-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+        }
+        .btn-print {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        @media print {
+            .navbar, .btn-print, .btn-secondary {
+                display: none !important;
+            }
+            .report-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-heart-pulse-fill me-2"></i>Cardiology Clinic HIS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patients') }}"><i class="bi bi-people me-1"></i> Patients</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'info-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Action Buttons -->
+        <div class="text-center mb-3">
+            <button onclick="window.print()" class="btn btn-primary btn-print me-2">
+                <i class="bi bi-printer me-2"></i>Print Report
+            </button>
+            <a href="{{ url_for('patient_detail', id=patient.id) if patient else url_for('patients') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Patient
+            </a>
+        </div>
+
+        <!-- Report -->
+        <div class="report-container">
+            <div class="report-header">
+                <div class="report-logo">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <div class="report-title">Cardiology Clinic</div>
+                <div class="report-subtitle">Medical Report</div>
+            </div>
+
+            <div class="report-content">
+{{ report }}
+            </div>
+
+            <div class="report-footer">
+                <p class="mb-1"><i class="bi bi-shield-check me-1"></i>This report is confidential and intended for medical use only.</p>
+                <p class="mb-0 text-muted"><small>Generated by Cardiology Clinic HIS</small></p>
+            </div>
+        </div>
+
+        <!-- Action Buttons (Bottom) -->
+        <div class="text-center mt-3">
+            <button onclick="window.print()" class="btn btn-primary btn-print me-2">
+                <i class="bi bi-printer me-2"></i>Print Report
+            </button>
+            <a href="{{ url_for('patient_detail', id=patient.id) if patient else url_for('patients') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Patient
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
